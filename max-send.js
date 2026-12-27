@@ -85,7 +85,8 @@ module.exports = function (RED) {
                         })
                             .then(response => 
                                 fillColor ?? (response.ok
-                                    ? node.status({ fill: "green", shape: "dot", text: RED._('max-send.status.send') + user.userId })
+                                    ? (configNode.reloadPanels && configNode.reloadPanels(user.userId),
+                                       node.status({ fill: "green", shape: "dot", text: RED._('max-send.status.send') + user.userId }))
                                     : node.status({ fill: "red", shape: "ring", text: 'max-send.status.' + response.status })
                                 )   
                             )                           
