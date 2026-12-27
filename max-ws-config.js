@@ -14,6 +14,7 @@ module.exports = function (RED) {
             node.refreshInterval = 28800;
             node.warn(RED._("max-ws-config.log.invalidInterval"));            
         }
+        node.reloadOnMessage = (config.reloadOnMessage === true || config.reloadOnMessage === "true");
         node.midKey = config.midKey || "max_panel_mid";
         node.contextStore = (config.contextStore && config.contextStore !== "default") ? config.contextStore : "default";
 
@@ -122,6 +123,32 @@ module.exports = function (RED) {
                 .catch(err => node.warn(RED._("max-ws-config.log.sendPanelAllError") + err.message))
         }
 
+        let reloadTimer = null;
+        const pendingReloads = new Set();
+
+        node.reloadPanels = (userId) => {
+            if (!node.reloadOnMessage) return;
+            if (!node.activePanelName) return;
+
+            if (userId) pendingReloads.add(userId);
+            else pendingReloads.clear();
+
+            if (reloadTimer) clearTimeout(reloadTimer);
+
+            reloadTimer = setTimeout(() => {
+                reloadTimer = null;
+                const targets = Array.from(pendingReloads);
+                pendingReloads.clear();
+
+                for (const uid of targets) {
+                    const user = node.users.find(u => u.userId === uid);
+                    if (user) node.sendPanelToUser(user)
+                        .catch(err => node.warn(RED._("max-ws-config.log.sendPanelUserError") + uid + ": " + err.message))
+                    else node.warn(RED._("max-ws-config.log.userNotFound") + uid)
+                }
+            }, node.refreshInterval * 1000)
+        }
+        
         // ── Collect buttons for active panel only ──
         node.collectButtons = () => {
             const buttons = [];
@@ -193,6 +220,8 @@ module.exports = function (RED) {
         let refreshTimer = null;
         function startRefreshTimer() {
             if (refreshTimer) clearInterval(refreshTimer); 
+
+            if (node.reloadOnMessage) return;
             
             if (node.refreshInterval > 0) 
                 refreshTimer = setInterval(() => {
@@ -428,6 +457,7 @@ module.exports = function (RED) {
         node.on("close", (done) => {
             isClosed = true;
             shouldReconnect = false;
+            if (reloadTimer) clearTimeout(reloadTimer);
             node.disconnectAll();
             done()
         }) 
