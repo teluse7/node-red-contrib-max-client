@@ -33,6 +33,21 @@
             "max-send": "max-send.js"
         }
     },
+    "files": [
+        "max-ws-config.js",
+        "max-ws-config.html",
+        "max-ws-pool.js",
+        "max-send.js",
+        "max-send.html",
+        "max-switch.js",
+        "max-switch.html",
+        "max-panel.js",
+        "max-panel.html",
+        "max-control.js",
+        "max-control.html",
+        "icons/",
+        "locales/"
+    ],
     "dependencies": {
         "puppeteer": "^17.0.0",
         "ws": "^8.16.0"
