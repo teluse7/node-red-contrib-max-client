@@ -3,7 +3,7 @@
         "label": {
             "botUrl": "URL",
             "refreshInterval": "Interval",
-            "reloadOnMessage": "reload panel on every message",
+            "reloadOnMessage": "reload panel after sending messages",
             "midKey": "MID key",
             "contextStore": "Context store",
             "users": "Recipients",
