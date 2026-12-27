@@ -3,6 +3,7 @@
         "label": {
             "botUrl": "URL",
             "refreshInterval": "Интервал",
+            "reloadOnMessage": "перегружать панель при каждом сообщении",
             "midKey": "Ключ MID",
             "contextStore": "Хранилище контекста",
             "users": "Адресаты",
