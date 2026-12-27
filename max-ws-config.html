@@ -10,6 +10,7 @@
                 }
             },
             refreshInterval: { value: 28800, required: true, validate: RED.validators.number() },
+            reloadOnMessage: { value: false },
             midKey: {
                 value: "max_panel_mid",
                 required: true,
@@ -24,8 +25,7 @@
                     return !found
                 }
             },
-            contextStore: { value: "default" },
-          //maxUsers: { value: "[]" }
+            contextStore: { value: "default" }
         },
         credentials: {
             maxUsers: {}
@@ -334,6 +334,10 @@
         </label>
         <input type="number" id="node-config-input-refreshInterval"
                value="28800" min="0" max="604800" style="width: 120px;">
+        <label style="width:auto; margin-left:10px; vertical-align:middle; font-weight:normal;">
+            <input type="checkbox" id="node-config-input-reloadOnMessage" style="width:auto;margin-top:-2px;">
+            <span data-i18n="max-ws-config.label.reloadOnMessage"></span>
+        </label>
     </div>
 
     <div class="form-row">
