@@ -37,9 +37,9 @@ Sends a message from **msg.payload** or **msg.payload.text** to the MAX messenge
 - **Service** — Address of an external service (e.g., *teluse7/puppeteer-armv7*) used for remote rendering. Leave empty if the screenshot is taken locally in the Node-RED container.
 
 **Statuses**
-- **Yellow ring** � the node is initializing.
-- **Green dot** � the last message was sent successfully.
-- **Red circle** � a send failure occurred.
+- **Yellow ring** — the node is initializing.
+- **Green dot** — the last message was sent successfully.
+- **Red circle** — a send failure occurred.
 
 **Notes (for ArmV7)**
 To work with screenshots on the ArmV7 platform, the external *teluse7/puppeteer-armv7* service must be installed in the container, and its address and port specified in the **Service** field.
