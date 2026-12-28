@@ -34,6 +34,8 @@
         }
     },
     "files": [
+        "README.md",
+        "LICENSE",
         "max-ws-config.js",
         "max-ws-config.html",
         "max-ws-pool.js",
