@@ -17,7 +17,7 @@
         "tip": {
             "botUrl": "<b>URL</b> — MAX server address without protocol. Example: bot.max.ru.<br>",
             "refresh": "<b>Interval</b> — How often to refresh the panel. 0 means no refresh. Default is 28800 (8 hours).<br>",
-            "reloadOnMessage": "When Reload panel after sending messages is enabled, the Interval field sets not the refresh period but the time for the message flow to settle, after which the panel is reloaded once."
+            "reloadOnMessage": "When <b>Reload panel after sending messages</b> is enabled, the <b>Interval</b> field sets not the refresh period but the time for the message flow to settle, after which the panel is reloaded once.<br>"
             "midKey": "<b>MID key</b> — Unique key to store the MID. Must be unique for each connection.<br>",
             "users": "<b>Recipients</b> — Add recipients in MAX (ID, token) who will receive the control panel and notifications." 
         },
