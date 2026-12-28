@@ -85,16 +85,20 @@ jobs:
           MODULE_NAME="node-red-contrib-max-client"
 
           # Получаем CSRF-токен и сохраняем куки
-          curl -s -c /tmp/cookies.txt \
-            "https://flows.nodered.org/add/node" > /tmp/page.html
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+
+          CODE=$(curl -s -L -c /tmp/cookies.txt -b /tmp/cookies.txt -A "$UA" \
+            -w "%{http_code}" "https://flows.nodered.org/add/node" -o /tmp/page.html)
+          echo "GET /add/node -> HTTP $CODE"
 
           # Извлекаем токен из HTML
-          CSRF_TOKEN=$(grep -oP '_csrf.*?value="[^"]*"' /tmp/page.html | \
-            grep -oP 'value="[^"]*"' | grep -oP '[^"]+' | tail -1)
+          CSRF_TOKEN=$(grep -oP 'name="_csrf"[^>]*value="\K[^"]+' /tmp/page.html)
+          [ -z "$CSRF_TOKEN" ] && CSRF_TOKEN=$(grep -oP 'value="\K[^"]+(?="[^>]*name="_csrf")' /tmp/page.html)
 
           if [ -z "$CSRF_TOKEN" ]; then
-            echo "CSRF token not found, skipping"
-            exit 0
+            echo "CSRF token not found. Начало страницы:"
+            head -c 500 /tmp/page.html
+            exit 1
           fi
 
           # Проверяем, что в npm уже нужная версия
@@ -103,11 +107,10 @@ jobs:
           echo "npm latest version: $NPM_VERSION"
           
           # Отправляем запрос на обновление
-          curl -s -b /tmp/cookies.txt \
+          RESP=$(curl -s -b /tmp/cookies.txt -A "$UA" \
             -X POST "https://flows.nodered.org/add/node" \
             -H "referer: https://flows.nodered.org/add/node" \
             -H "Content-Type: application/x-www-form-urlencoded" \
             -H "x-requested-with: XMLHttpRequest" \
-            -d "_csrf=${CSRF_TOKEN}&module=${MODULE_NAME}"
-
-          echo "Catalogue update requested for ${MODULE_NAME}"
+            -d "_csrf=${CSRF_TOKEN}&module=${MODULE_NAME}")
+          echo "Answer: $RESP"
