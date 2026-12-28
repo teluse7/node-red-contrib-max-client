@@ -84,33 +84,35 @@ jobs:
         run: |
           MODULE_NAME="node-red-contrib-max-client"
 
-          # Получаем CSRF-токен и сохраняем куки
-          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
 
-          CODE=$(curl -s -L -c /tmp/cookies.txt -b /tmp/cookies.txt -A "$UA" \
+          CODE=$(curl -s -L -c /tmp/cookies.txt -A "$UA" \
             -w "%{http_code}" "https://flows.nodered.org/add/node" -o /tmp/page.html)
           echo "GET /add/node -> HTTP $CODE"
 
-          # Извлекаем токен из HTML
-          CSRF_TOKEN=$(grep -oP 'name="_csrf"[^>]*value="\K[^"]+' /tmp/page.html)
-          [ -z "$CSRF_TOKEN" ] && CSRF_TOKEN=$(grep -oP 'value="\K[^"]+(?="[^>]*name="_csrf")' /tmp/page.html)
-
-          if [ -z "$CSRF_TOKEN" ]; then
-            echo "CSRF token not found. Начало страницы:"
+          if [ "$CODE" != "200" ]; then
+            echo "Page could not be loaded, stopping here"
             head -c 500 /tmp/page.html
             exit 1
           fi
 
-          # Проверяем, что в npm уже нужная версия
           NPM_VERSION=$(curl -s "https://registry.npmjs.org/${MODULE_NAME}/latest" | \
-            grep -oP '"version":"[^"]*"' | sed 's/"version":"//;s/"//')
-          echo "npm latest version: $NPM_VERSION"
-          
-          # Отправляем запрос на обновление
-          RESP=$(curl -s -b /tmp/cookies.txt -A "$UA" \
+            grep -oP '"version"\s*:\s*"[^"]*"' | head -1 | sed 's/.*"version"\s*:\s*"//;s/"//')
+          echo "npm latest version: ${NPM_VERSION:-unknown}"
+
+          RESP=$(curl -s -b /tmp/cookies.txt -c /tmp/cookies.txt -A "$UA" \
             -X POST "https://flows.nodered.org/add/node" \
             -H "referer: https://flows.nodered.org/add/node" \
             -H "Content-Type: application/x-www-form-urlencoded" \
             -H "x-requested-with: XMLHttpRequest" \
-            -d "_csrf=${CSRF_TOKEN}&module=${MODULE_NAME}")
-          echo "Answer: $RESP"
+            -w "\nHTTP_CODE=%{http_code}" \
+            -d "module=${MODULE_NAME}")
+          echo "Catalogue response: $RESP"
+
+          echo "$RESP" | grep -q "/node/${MODULE_NAME}?m=" || {
+            echo "Catalogue did not confirm the update"
+            exit 1
+          }
+
+          MSG=$(echo "$RESP" | grep -oP 'm=\K[A-Za-z0-9+/=]+' | base64 -d)
+          echo "Site says: ${MSG:-n/a}"
