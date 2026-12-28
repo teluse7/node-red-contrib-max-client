@@ -65,6 +65,10 @@ Establishes persistent WSS connections to the MAX server, through which it recei
 **Settings**
 - **URL (required)** — MAX bot address without protocol. The `https://` and `wss://` protocols are automatically stripped. Example: `notify.example.com`
 - **Interval (required)** — Panel auto-refresh interval in seconds. Default is 28800 (8 hours). A value of `0` disables auto-refresh. On refresh, the old message is removed and a new one is sent.
+  When the reload panel after sending messages option is enabled, this interval defines how long to wait for the message flow to settle, after which the panels are refreshed once.
+- **Reload panel after sending messages** — Replaces periodic timer-based refresh with a delayed refresh after sending messages. Each successful send postpones the refresh; once messages have settled for the period specified in the `Interval` field, the panel is refreshed once for every user the messages were delivered to.
+  With the option disabled, the panel is refreshed strictly by timer: every `Interval` seconds the old panel is deleted and sent again, regardless of any sends.
+  Useful when the message flow is uneven: the panel is refreshed to its current state right after a burst of sends, rather than at an arbitrary timer moment.
 - **MID key (required)** — Name of the global variable to store the message identifier (MID). **Must be unique** among all `max-ws-config` nodes. Used to delete the old panel before sending a new one.
   The Node-RED context storage for the MID key is selected from the options available in `settings.js`. It is recommended to choose `file` to preserve the value across restarts.
 - **Recipients (required)** — User ID to which the control panel with buttons is sent.
@@ -75,7 +79,7 @@ On start, the node establishes WSS connections with the MAX server. After connec
 
 - Sends the main button panel (from `max-control` nodes) to all recipients
 - Maintains the connection with pings every 25 seconds
-- Refreshes the panel by timer (if interval > 0)
+- Refreshes the panel by timer (if interval > 0) or after the flow of sent messages settles (when the `reload panel after sending messages option` is enabled)
 - Automatically reconnects after 5 seconds if the connection is lost
 
 Buttons in the panel are arranged automatically: 3 per row if there are fewer than 10 buttons, and 4 per row if there are 10 or more.
