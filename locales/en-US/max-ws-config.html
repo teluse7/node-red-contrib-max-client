@@ -10,7 +10,13 @@
 
         <dt>Interval <span class="required">required</span></dt>
         <dd>Panel auto-refresh interval in seconds. Default is 28800 (8 hours). A value of <code>0</code> disables auto-refresh. On refresh, the old message is removed and a new one is sent.</dd>
+        <dd>When the reload panel after sending messages option is enabled, this interval defines how long to wait for the message flow to settle, after which the panels are refreshed once.</dd>
 
+        <dt>Reload panel after sending messages</dt>
+        <dd>Replaces periodic timer-based refresh with a delayed refresh after sending messages. Each successful send postpones the refresh; once messages have settled for the period specified in the <code>Interval</code> field, the panel is refreshed once for every user the messages were delivered to.</dd>
+        <dd>With the option disabled, the panel is refreshed strictly by timer: every <code>Interval</code> seconds the old panel is deleted and sent again, regardless of any sends.</dd>
+        <dd>Useful when the message flow is uneven: the panel is refreshed to its current state right after a burst of sends, rather than at an arbitrary timer moment.</dd>
+    
         <dt>MID key <span class="required">required</span></dt>
         <dd>Name of the global variable to store the message identifier (MID). <b>Must be unique</b> among all <code>max-ws-config</code> nodes. Used to delete the old panel before sending a new one.</dd>
         <dd>The Node-RED context storage for the MID key is selected from the options available in <code>settings.js</code>. It is recommended to choose <code>file</code> to preserve the value across restarts.</dd>
@@ -25,7 +31,7 @@
     <ul>
         <li>Sends the main button panel (from <code>max-control</code> nodes) to all recipients</li>
         <li>Maintains the connection with pings every 25 seconds</li>
-        <li>Refreshes the panel by timer (if interval > 0)</li>
+        <li>Refreshes the panel by timer (if interval > 0) or after the flow of sent messages settles (when the <code>reload panel after sending messages option</code> is enabled)</li>
         <li>Automatically reconnects after 5 seconds if the connection is lost</li>
     </ul>
     <p>Buttons in the panel are arranged automatically: 3 per row if there are fewer than 10 buttons, and 4 per row if there are 10 or more.</p>
